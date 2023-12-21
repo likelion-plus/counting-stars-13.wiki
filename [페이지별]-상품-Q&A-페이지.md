@@ -1,8 +1,41 @@
 # 상품 Qna 페이지
 📚 목차  
+- [공지 목록 가져오기] ($공지-목록-가져오기)  
 - [Qna 목록 가져오기](#Qna-목록-가져오기)  
 - [페이지네이션](#페이지네이션)  
 - [검색](#검색)  
+
+## 공지 목록 가져오기
+* type = "notice" 인 목록을 서버에서 가져온 후 아이디값으로 정렬 후 렌더링
+
+```js
+  // 공지 데이터
+  useEffect(() => {
+    const getReplies = async () => {
+      const res = await axiosInstance.get('/posts?type=notice');
+
+      const sortNotice = sortQnaReviewData(res.data.item);
+
+      setNotice(sortNotice);
+    };
+
+    getReplies();
+  }, []);
+
+  return notice.map((v, i) => (
+    <EachPost
+      key={i}
+      link={
+        collection === 'qna' ? `/qnaNotice/${v._id}` : `/reviewNotice/${v._id}`
+      }
+      tag={(v as Replies).extra?.tag}
+      title={(v as Replies).title}
+      writer="별해달"
+      date={(v as Replies).updatedAt?.split(' ')[0]}
+      collection={collection}
+    />
+  ));
+```
 
 ## Qna 목록 가져오기
 * 기존 Axios로만 가져오던 Qna 목록을 TanStack Query를 사용해 서버에서 데이터를 가져옴

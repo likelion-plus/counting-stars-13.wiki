@@ -2,6 +2,7 @@
 📚 목차  
 - [게시물 데이터 가져오기](#게시물-데이터-가져오기)  
 - [게시물 삭제](#게시물-삭제)  
+- [이전글, 다음글 가져오기](#이전글-다음글-가져오기)
 - [댓글 데이터 가져오기](#댓글-데이터-가져오기)  
 - [댓글 업로드](#댓글-업로드)   
 - [댓글 수정](#댓글-수정)  
@@ -11,35 +12,14 @@
 * `useParams`로 데이터 아이디값 찾고 해당 값으로 게시물 데이터 가져오기   
 
 ```js
-    useEffect(() => {
+   const { id } = useParams();
+
     // 현재 데이터
     const repliesCurrentData = async () => {
       const res = await axiosInstance.get(`/posts/${id}`);
 
       setCurrentData(res.data.item);
     };
-
-    // 전체 데이터
-    const repliesData = async () => {
-      const res = await axiosInstance.get(`/posts?type=qna`);
-
-      const qna = res.data.item;
-      const currentQna = qna.filter((v: Replies) => v._id === Number(id));
-      qna.forEach((v: Replies, i: number) => {
-        if (v._id === Number(id)) {
-          setCurrentIndex(i);
-        }
-      });
-
-      setCurrentData(currentQna[0]);
-      setPrevData(qna[currentIndex + 1]);
-      setNextData(qna[currentIndex - 1]);
-      setContent('');
-    };
-
-    repliesCurrentData();
-    repliesData();
-  }, [currentIndex, id, setContent]);
 ```
 
 ## 게시물 삭제
@@ -61,6 +41,32 @@
       navigate(`${location.href.includes('qna') ? '/qna' : '/review'}`);
     }
   };
+```
+
+## 이전글, 다음글 가져오기
+* 이전글, 다음글 상태값만들어 데이터 담아주기
+
+```js
+  const [prevData, setPrevData] = useState<Replies | null>(null);
+  const [nextData, setNextData] = useState<Replies | null>(null);
+
+    // 전체 데이터
+    const repliesData = async () => {
+      const res = await axiosInstance.get(`/posts?type=qna`);
+
+      const qna = res.data.item;
+      const currentQna = qna.filter((v: Replies) => v._id === Number(id));
+      qna.forEach((v: Replies, i: number) => {
+        if (v._id === Number(id)) {
+          setCurrentIndex(i);
+        }
+      });
+
+      setCurrentData(currentQna[0]);
+      setPrevData(qna[currentIndex + 1]);
+      setNextData(qna[currentIndex - 1]);
+      setContent('');
+    };
 ```
 
 ## 댓글 데이터 가져오기
